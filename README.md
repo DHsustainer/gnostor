@@ -362,3 +362,28 @@ layers:
     importance_threshold: 7
 ```
 
+
+## 🔧 Configurar Mnemos MCP Server
+
+Para habilitar las herramientas de memoria de Mnemos:
+
+```bash
+# 1. Construir Mnemos (si aún no lo has hecho)
+./scripts/build-mnemos.sh
+
+# 2. Configurar servidor MCP
+./scripts/setup-mnemos-mcp.sh
+
+# 3. Verificar conexión
+gnostor mcp list        # Debe mostrar "mnemos"
+gnostor mcp test mnemos # Probar conexión
+
+# 4. Habilitar herramientas de memoria
+gnostor tools enable memory-core
+```
+
+**Documentación detallada:**
+- [MNEMOS_TOOLS.md](MNEMOS_TOOLS.md) - 18 herramientas de memoria
+- [MNEMOS_INTEGRATION.md](MNEMOS_INTEGRATION.md) - Integración técnica
+- [MNEMOS_MCP_CONFIG.md](MNEMOS_MCP_CONFIG.md) - Configuración MCP
+
