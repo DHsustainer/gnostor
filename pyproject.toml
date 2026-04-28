@@ -3,12 +3,12 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "hermes-agent"
-version = "0.12.0"
-description = "The self-improving AI agent — creates skills from experience, improves them during use, and runs anywhere"
+name = "gnostor-v2"
+version = "0.11.0-gnostor"
+description = "Gnostor v2: AI agent con memoria persistente de 3 capas — basado en Hermes Agent de Nous Research"
 readme = "README.md"
 requires-python = ">=3.11"
-authors = [{ name = "Nous Research" }]
+authors = [{ name = "DHSustainer", email = "dhsustainer@users.noreply.github.com" }]
 license = { text = "MIT" }
 dependencies = [
   # Core — pinned to known-good ranges to limit supply chain attack surface
@@ -130,6 +130,10 @@ all = [
 ]
 
 [project.scripts]
+gnostor = "hermes_cli.main:main"
+gnostor-v2 = "run_agent:main"
+gnostor-acp = "acp_adapter.entry:main"
+# Aliases para compatibilidad con Hermes
 hermes = "hermes_cli.main:main"
 hermes-agent = "run_agent:main"
 hermes-acp = "acp_adapter.entry:main"

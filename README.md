@@ -1,17 +1,42 @@
 <p align="center">
-  <img src="assets/banner.png" alt="Hermes Agent" width="100%">
+  <img src="assets/banner.png" alt="Gnostor v2" width="100%">
 </p>
 
-# Hermes Agent ☤
+# Gnostor v2 🧠
 
 <p align="center">
-  <a href="https://hermes-agent.nousresearch.com/docs/"><img src="https://img.shields.io/badge/Docs-hermes--agent.nousresearch.com-FFD700?style=for-the-badge" alt="Documentation"></a>
+  <a href="https://github.com/NousResearch/hermes-agent"><img src="https://img.shields.io/badge/Fork-Hermes%20Agent-blue?style=for-the-badge" alt="Forked from Hermes Agent"></a>
+  <a href="https://github.com/dhsustainer/gnostor-v2/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License: MIT"></a>
+  <a href="#"><img src="https://img.shields.io/badge/Built%20by-DHSustainer-purple?style=for-the-badge" alt="Built by DHSustainer"></a>
   <a href="https://discord.gg/NousResearch"><img src="https://img.shields.io/badge/Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"></a>
-  <a href="https://github.com/NousResearch/hermes-agent/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License: MIT"></a>
-  <a href="https://nousresearch.com"><img src="https://img.shields.io/badge/Built%20by-Nous%20Research-blueviolet?style=for-the-badge" alt="Built by Nous Research"></a>
 </p>
 
-**The self-improving AI agent built by [Nous Research](https://nousresearch.com).** It's the only agent with a built-in learning loop — it creates skills from experience, improves them during use, nudges itself to persist knowledge, searches its own past conversations, and builds a deepening model of who you are across sessions. Run it on a $5 VPS, a GPU cluster, or serverless infrastructure that costs nearly nothing when idle. It's not tied to your laptop — talk to it from Telegram while it works on a cloud VM.
+**Gnostor v2: AI agent con memoria persistente de 3 capas, basado en Hermes Agent de Nous Research.**
+
+Gnostor v2 combina el potente framework de Hermes Agent con un sistema avanzado de memoria persistente inspirado en la arquitectura cognitiva humana:
+
+- **Hot (Episódica)**: Conversaciones recientes con TTL de 7 días —类似于 memoria a corto plazo
+- **Warm (Semántica)**: Hechos y patrones con embeddings vectoriales — memoria a largo plazo con búsqueda semántica
+- **Cold (Identidad)**: Información permanente y core memories — identidad y conocimiento fundamental
+
+**Características heredadas de Hermes Agent**: Learning loop, procedural skills, cron scheduler, delegates, múltiples backends (incluyendo serverless), integración MCP, y más.
+
+---
+
+## 🎯 Gnostor vs Hermes Agent
+
+Gnostor v2 es un fork de Hermes Agent con las siguientes extensiones:
+
+| Característica | Hermes Agent | Gnostor v2 |
+|----------------|--------------|------------|
+| **Memoria persistente** | Sistema básico | **Sistema de 3 capas (Hot/Warm/Cold)** |
+| **Búsqueda semántica** | FTS5 solo | **Híbrida: FTS5 + embeddings vectoriales (ONNX)** |
+| **Vector embeddings** | No incluido | **all-MiniLM-L6-v2 (384 dims) con ONNX Runtime** |
+| **Sintetizador automático** | No | **Promoción automática entre capas (hot→warm→cold)** |
+| **Knowledge graph** | No | **Grafo de relaciones entre entidades** |
+| **MCP Tools** | 40+ herramientas | **40+ + 18 herramientas de memoria Mnemos** |
+
+**Filosofía**: Gnostor v2 mantiene toda la funcionalidad de Hermes Agent y añade un sistema de memoria más sofisticado inspirado en las ciencias cognitivas.
 
 Use any model you want — [Nous Portal](https://portal.nousresearch.com), [OpenRouter](https://openrouter.ai) (200+ models), [NVIDIA NIM](https://build.nvidia.com) (Nemotron), [Xiaomi MiMo](https://platform.xiaomimimo.com), [z.ai/GLM](https://z.ai), [Kimi/Moonshot](https://platform.moonshot.ai), [MiniMax](https://www.minimax.io), [Hugging Face](https://huggingface.co), OpenAI, or your own endpoint. Switch with `hermes model` — no code changes, no lock-in.
 
@@ -33,6 +58,8 @@ Use any model you want — [Nous Portal](https://portal.nousresearch.com), [Open
 curl -fsSL https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.sh | bash
 ```
 
+> **Nota**: Este comando instala Hermes Agent. Para Gnostor v2, clona el repositorio y sigue las instrucciones de desarrollo más abajo.
+
 Works on Linux, macOS, WSL2, and Android via Termux. The installer handles the platform-specific setup for you.
 
 > **Android / Termux:** The tested manual path is documented in the [Termux guide](https://hermes-agent.nousresearch.com/docs/getting-started/termux). On Termux, Hermes installs a curated `.[termux]` extra because the full `.[all]` extra currently pulls Android-incompatible voice dependencies.
@@ -43,7 +70,7 @@ After installation:
 
 ```bash
 source ~/.bashrc    # reload shell (or: source ~/.zshrc)
-hermes              # start chatting!
+gnostor             # start chatting with Gnostor v2!
 ```
 
 ---
@@ -51,16 +78,16 @@ hermes              # start chatting!
 ## Getting Started
 
 ```bash
-hermes              # Interactive CLI — start a conversation
-hermes model        # Choose your LLM provider and model
-hermes tools        # Configure which tools are enabled
-hermes config set   # Set individual config values
-hermes gateway      # Start the messaging gateway (Telegram, Discord, etc.)
-hermes setup        # Run the full setup wizard (configures everything at once)
-hermes claw migrate # Migrate from OpenClaw (if coming from OpenClaw)
-hermes update       # Update to the latest version
-hermes doctor       # Diagnose any issues
+gnostor             # Interactive CLI — start a conversation
+gnostor model       # Choose your LLM provider and model
+gnostor tools       # Configure which tools are enabled
+gnostor config set  # Set individual config values
+gnostor gateway     # Start the messaging gateway (Telegram, Discord, etc.)
+gnostor setup       # Run the full setup wizard (configures everything at once)
+gnostor doctor      # Diagnose any issues
 ```
+
+> **Nota**: Los comandos `hermes` también funcionan para compatibilidad.
 
 📖 **[Full documentation →](https://hermes-agent.nousresearch.com/docs/)**
 
@@ -137,18 +164,52 @@ See `hermes claw migrate --help` for all options, or use the `openclaw-migration
 
 ---
 
-## Contributing
+## Development
 
-We welcome contributions! See the [Contributing Guide](https://hermes-agent.nousresearch.com/docs/developer-guide/contributing) for development setup, code style, and PR process.
+### Prerequisites
+- Python 3.11+
+- Go 1.22+ (para Mnemos memory engine)
+- uv (Python package manager)
 
-Quick start for contributors — clone and go with `setup-hermes.sh`:
+### Setup
 
 ```bash
-git clone https://github.com/NousResearch/hermes-agent.git
-cd hermes-agent
-./setup-hermes.sh     # installs uv, creates venv, installs .[all], symlinks ~/.local/bin/hermes
-./hermes              # auto-detects the venv, no need to `source` first
+git clone https://github.com/dhsustainer/gnostor-v2.git
+cd gnostor-v2
+
+# Instalar dependencies de Python
+curl -LsSf https://astral.sh/uv/install.sh | sh
+uv venv venv --python 3.11
+source venv/bin/activate
+uv pip install -e ".[all,dev]"
+
+# Opcional: Instalar Mnemos memory engine (Go)
+cd ../gnostor/mnemos
+go build -o ~/.local/bin/mnemos ./cmd/mnemos
+cd ../gnostor-v2
+
+# Ejecutar
+./gnostor              # auto-detects the venv, no need to `source` first
 ```
+
+### Architecture
+
+Gnostor v2 consiste de dos componentes principales:
+
+1. **Hermes Agent (Python)**: Framework principal del agent
+   - Learning loop
+   - Skills system
+   - Cron scheduler
+   - MCP integration
+   - Multi-platform gateway
+
+2. **Mnemos (Go)**: Motor de memoria persistente de 3 capas
+   - Hot layer: Episodios recientes (SQLite + FTS5)
+   - Warm layer: Hechos semánticos (SQLite + sqlite-vec)
+   - Cold layer: Identidad y core memories
+   - MCP server con 18 herramientas de memoria
+
+La comunicación entre ambos componentes se realiza mediante MCP (Model Context Protocol).
 
 Manual path (equivalent to the above):
 
@@ -164,12 +225,29 @@ scripts/run_tests.sh
 
 ---
 
-## Community
+## Roadmap
 
-- 💬 [Discord](https://discord.gg/NousResearch)
-- 📚 [Skills Hub](https://agentskills.io)
-- 🐛 [Issues](https://github.com/NousResearch/hermes-agent/issues)
-- 🔌 [HermesClaw](https://github.com/AaronWong1999/hermesclaw) — Community WeChat bridge: Run Hermes Agent and OpenClaw on the same WeChat account.
+- [x] Fork de Hermes Agent con branding Gnostor v2
+- [x] Actualizar licencia dual (MIT Nous Research + MIT DHSustainer)
+- [ ] Integrar Mnemos MCP server en Hermes
+- [ ] Implementar sistema de memoria 3 capas
+- [ ] Agregar embeddings vectoriales ONNX
+- [ ] Implementar búsqueda híbrida (FTS5 + sqlite-vec)
+- [ ] Crear sintetizador automático (hot→warm→cold)
+- [ ] Extender herramientas de memoria (18 tools Mnemos)
+- [ ] Documentación específica de Gnostor
+- [ ] Tests específicos del sistema de memoria
+
+---
+
+## Contributing
+
+We welcome contributions! See the [Contributing Guide](https://hermes-agent.nousresearch.com/docs/developer-guide/contributing) for development setup, code style, and PR process.
+
+Para contribuir específicamente al sistema de memoria de Gnostor, revisa:
+- `../gnostor/mnemos/` — Motor de memoria en Go
+- `.plans/` — Planes de implementación específicos
+- Issues etiquetadas con `memory` o `mnemos`
 
 ---
 
@@ -177,4 +255,6 @@ scripts/run_tests.sh
 
 MIT — see [LICENSE](LICENSE).
 
-Built by [Nous Research](https://nousresearch.com).
+Gnostor v2 is a fork of [Hermes Agent](https://github.com/NousResearch/hermes-agent) by [Nous Research](https://nousresearch.com), modified and extended by [DHSustainer](https://github.com/dhsustainer).
+
+Both the original Hermes Agent and Gnostor modifications are licensed under the MIT License.

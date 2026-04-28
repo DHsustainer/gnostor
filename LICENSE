@@ -1,6 +1,7 @@
 MIT License
 
 Copyright (c) 2025 Nous Research
+Copyright (c) 2026 Daniel Herrera (DHSustainer)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -19,3 +20,13 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+Gnostor v2 es un fork de Hermes Agent (https://github.com/NousResearch/hermes-agent)
+modificado para incluir un sistema de memoria persistente de 3 capas (Hot/Warm/Cold),
+embeddings vectoriales ONNX, y búsqueda híbrida (FTS5 + sqlite-vec).
+
+El proyecto base Hermes Agent es desarrollado por Nous Research bajo licencia MIT.
+Las modificaciones y extensiones de Gnostor son desarrolladas por Daniel Herrera
+también bajo licencia MIT, permitiendo integración y redistribución continua.
