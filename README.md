@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/banner.png" alt="Gnostor v2" width="100%">
+  <img src="assets/banner.png" alt="Gnostor" width="100%">
 </p>
 
-# Gnostor v2 🧠
+# Gnostor 🧠
 
 <p align="center">
   <a href="https://github.com/NousResearch/hermes-agent"><img src="https://img.shields.io/badge/Fork-Hermes%20Agent-blue?style=for-the-badge" alt="Forked from Hermes Agent"></a>
@@ -11,9 +11,9 @@
   <a href="https://discord.gg/NousResearch"><img src="https://img.shields.io/badge/Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"></a>
 </p>
 
-**Gnostor v2: AI agent con memoria persistente de 3 capas, basado en Hermes Agent de Nous Research.**
+**Gnostor: AI agent con memoria persistente de 3 capas, basado en Hermes Agent de Nous Research.**
 
-Gnostor v2 combina el potente framework de Hermes Agent con un sistema avanzado de memoria persistente inspirado en la arquitectura cognitiva humana:
+Gnostor combina el potente framework de Hermes Agent con un sistema avanzado de memoria persistente inspirado en la arquitectura cognitiva humana:
 
 - **Hot (Episódica)**: Conversaciones recientes con TTL de 7 días —类似于 memoria a corto plazo
 - **Warm (Semántica)**: Hechos y patrones con embeddings vectoriales — memoria a largo plazo con búsqueda semántica
@@ -25,9 +25,9 @@ Gnostor v2 combina el potente framework de Hermes Agent con un sistema avanzado 
 
 ## 🎯 Gnostor vs Hermes Agent
 
-Gnostor v2 es un fork de Hermes Agent con las siguientes extensiones:
+Gnostor es un fork de Hermes Agent con las siguientes extensiones:
 
-| Característica | Hermes Agent | Gnostor v2 |
+| Característica | Hermes Agent | Gnostor |
 |----------------|--------------|------------|
 | **Memoria persistente** | Sistema básico | **Sistema de 3 capas (Hot/Warm/Cold)** |
 | **Búsqueda semántica** | FTS5 solo | **Híbrida: FTS5 + embeddings vectoriales (ONNX)** |
@@ -36,7 +36,7 @@ Gnostor v2 es un fork de Hermes Agent con las siguientes extensiones:
 | **Knowledge graph** | No | **Grafo de relaciones entre entidades** |
 | **MCP Tools** | 40+ herramientas | **40+ + 18 herramientas de memoria Mnemos** |
 
-**Filosofía**: Gnostor v2 mantiene toda la funcionalidad de Hermes Agent y añade un sistema de memoria más sofisticado inspirado en las ciencias cognitivas.
+**Filosofía**: Gnostor mantiene toda la funcionalidad de Hermes Agent y añade un sistema de memoria más sofisticado inspirado en las ciencias cognitivas.
 
 Use any model you want — [Nous Portal](https://portal.nousresearch.com), [OpenRouter](https://openrouter.ai) (200+ models), [NVIDIA NIM](https://build.nvidia.com) (Nemotron), [Xiaomi MiMo](https://platform.xiaomimimo.com), [z.ai/GLM](https://z.ai), [Kimi/Moonshot](https://platform.moonshot.ai), [MiniMax](https://www.minimax.io), [Hugging Face](https://huggingface.co), OpenAI, or your own endpoint. Switch with `hermes model` — no code changes, no lock-in.
 
@@ -58,7 +58,7 @@ Use any model you want — [Nous Portal](https://portal.nousresearch.com), [Open
 curl -fsSL https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.sh | bash
 ```
 
-> **Nota**: Este comando instala Hermes Agent. Para Gnostor v2, clona el repositorio y sigue las instrucciones de desarrollo más abajo.
+> **Nota**: Este comando instala Hermes Agent. Para Gnostor, clona el repositorio y sigue las instrucciones de desarrollo más abajo.
 
 Works on Linux, macOS, WSL2, and Android via Termux. The installer handles the platform-specific setup for you.
 
@@ -70,7 +70,7 @@ After installation:
 
 ```bash
 source ~/.bashrc    # reload shell (or: source ~/.zshrc)
-gnostor             # start chatting with Gnostor v2!
+gnostor             # start chatting with Gnostor!
 ```
 
 ---
@@ -87,7 +87,7 @@ gnostor setup       # Run the full setup wizard (configures everything at once)
 gnostor doctor      # Diagnose any issues
 ```
 
-> **Nota**: Los comandos `hermes` también funcionan para compatibilidad.
+> **Nota**: Los comandos `hermes` también funcionan para compatibilidad con el upstream.
 
 📖 **[Full documentation →](https://hermes-agent.nousresearch.com/docs/)**
 
@@ -166,6 +166,23 @@ See `hermes claw migrate --help` for all options, or use the `openclaw-migration
 
 ## Development
 
+Gnostor consiste de dos componentes principales:
+
+1. **Gnostor (Python)**: Fork de Hermes Agent — Framework del agent
+   - Learning loop
+   - Skills system
+   - Cron scheduler
+   - MCP integration
+   - Multi-platform gateway
+
+2. **Mnemos (Go)**: Motor de memoria persistente de 3 capas
+   - Hot layer: Episodios recientes (SQLite + FTS5)
+   - Warm layer: Hechos semánticos (SQLite + sqlite-vec)
+   - Cold layer: Identidad y core memories
+   - MCP server con 18 herramientas de memoria
+
+La comunicación entre ambos componentes se realiza mediante MCP (Model Context Protocol).
+
 ### Prerequisites
 - Python 3.11+
 - Go 1.22+ (para Mnemos memory engine)
@@ -174,8 +191,8 @@ See `hermes claw migrate --help` for all options, or use the `openclaw-migration
 ### Setup
 
 ```bash
-git clone https://github.com/dhsustainer/gnostor-v2.git
-cd gnostor-v2
+git clone https://github.com/dhsustainer/gnostor.git
+cd gnostor
 
 # Instalar dependencies de Python
 curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -184,9 +201,9 @@ source venv/bin/activate
 uv pip install -e ".[all,dev]"
 
 # Opcional: Instalar Mnemos memory engine (Go)
-cd ../gnostor/mnemos
+cd ../gnostor-mnemos/mnemos
 go build -o ~/.local/bin/mnemos ./cmd/mnemos
-cd ../gnostor-v2
+cd ../gnostor
 
 # Ejecutar
 ./gnostor              # auto-detects the venv, no need to `source` first
@@ -229,7 +246,7 @@ scripts/run_tests.sh
 
 - [x] Fork de Hermes Agent con branding Gnostor v2
 - [x] Actualizar licencia dual (MIT Nous Research + MIT DHSustainer)
-- [ ] Integrar Mnemos MCP server en Hermes
+- [ ] Conectar Mnemos MCP server a Gnostor
 - [ ] Implementar sistema de memoria 3 capas
 - [ ] Agregar embeddings vectoriales ONNX
 - [ ] Implementar búsqueda híbrida (FTS5 + sqlite-vec)
@@ -255,6 +272,6 @@ Para contribuir específicamente al sistema de memoria de Gnostor, revisa:
 
 MIT — see [LICENSE](LICENSE).
 
-Gnostor v2 is a fork of [Hermes Agent](https://github.com/NousResearch/hermes-agent) by [Nous Research](https://nousresearch.com), modified and extended by [DHSustainer](https://github.com/dhsustainer).
+Gnostor is a fork of [Hermes Agent](https://github.com/NousResearch/hermes-agent) by [Nous Research](https://nousresearch.com), modified and extended by [DHSustainer](https://github.com/dhsustainer).
 
 Both the original Hermes Agent and Gnostor modifications are licensed under the MIT License.

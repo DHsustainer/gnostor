@@ -1,35 +1,56 @@
-# Gnostor v2 - Estado del Proyecto
+# Gnostor - Estado del Proyecto
 
 **Fecha:** 2026-04-27
-**Versión:** 0.11.0-gnostor
+**Versión:** 0.11.0
 **Status:** Planeación y Setup Inicial
+
+---
+
+## Estructura de Proyectos
+
+Gnostor ahora consta de dos proyectos separados:
+
+1. **Gnostor** (antes gnostor-v2) — Agent principal basado en Hermes
+   - Ubicación: `/home/dhsustainer/Sites/Labs/gnostor`
+   - Stack: Python (Hermes Agent fork)
+   - Propósito: Agente completo con learning loop, skills, cron
+
+2. **Gnostor-Mnemos** (antes gnostor) — Motor de memoria
+   - Ubicación: `/home/dhsustainer/Sites/Labs/gnostor-mnemos`
+   - Stack: Go
+   - Propósito: Sistema de memoria de 3 capas con MCP
 
 ---
 
 ## ✅ Completado
 
-### 1. Fork de Hermes Agent
+### 1. Fork de Hermes Agent → Gnostor
 - ✅ Clonado desde https://github.com/NousResearch/hermes-agent
-- ✅ Renombrado a "gnostor-v2"
+- ✅ Renombrado: gnostor-v2 → gnostor
 - ✅ Actualizado `pyproject.toml` con branding Gnostor
-  - `name = "gnostor-v2"`
-  - `description = "Gnostor v2: AI agent con memoria persistente de 3 capas"`
-  - Comandos: `gnostor`, `gnostor-v2`, `gnostor-acp` (más aliases de compatibilidad)
+  - `name = "gnostor"`
+  - `description = "Gnostor: AI agent con memoria persistente de 3 capas"`
+  - Comandos: `gnostor`, `gnostor-agent`, `gnostor-acp`
 
-### 2. Licencia Dual
+### 2. Reorganización de Proyectos
+- ✅ Proyecto original renombrado: `gnostor` → `gnostor-mnemos`
+- ✅ Fork de Hermes renombrado: `gnostor-v2` → `gnostor`
+- ✅ Ahora "Gnostor" es el agent principal, "gnostor-mnemos" es el motor de memoria
+
+### 3. Licencia Dual
 - ✅ Actualizado `LICENSE` con doble copyright:
   - Copyright (c) 2025 Nous Research
   - Copyright (c) 2026 Daniel Herrera (DHSustainer)
 - ✅ Agregada nota explicando el fork y las modificaciones
 
-### 3. README.md Actualizado
-- ✅ Nuevo banner "Gnostor v2 🧠"
+### 4. README.md Actualizado
+- ✅ Nuevo banner "Gnostor 🧠"
 - ✅ Sección comparativa: Gnostor vs Hermes Agent
 - ✅ Roadmap de implementación
 - ✅ Sección de development específica
 - ✅ Referencias a documentación de Hermes + Mnemos
 
-### 4. Documentación de Arquitectura
+### 5. Documentación de Arquitectura
 - ✅ `.plans/mnemos-integration.md` — Plan detallado de integración (7 fases)
 - ✅ `.plans/architecture.md` — Arquitectura híbrida Python + Go
 
@@ -38,14 +59,14 @@
 ## 🚧 En Progreso
 
 ### Sistema de Memoria Mnemos
-El proyecto paralelo `mnemos` (Go) está al 25% de completitud:
+El proyecto `gnostor-mnemos` (Go) está al 25% de completitud:
 - ✅ Schema de base de datos completo (3 capas)
 - ✅ Estructura de MCP server iniciada
 - ⚠️ CRUD operations parciales (hot.go: 25%)
 - ❌ warm.go, cold.go, search.go: Stubs solamente
 - ❌ synthesizer/: No creado
 
-**Ver:** `/home/dhsustainer/Sites/Labs/gnostor/IMPLEMENTATION_STATUS.md`
+**Ver:** `/home/dhsustainer/Sites/Labs/gnostor-mnemos/IMPLEMENTATION_STATUS.md`
 
 ---
 
@@ -53,7 +74,7 @@ El proyecto paralelo `mnemos` (Go) está al 25% de completitud:
 
 ### Inmediato (Esta Semana)
 
-1. **Configurar Hermes para conectar a Mnemos MCP server** ⚠️ CRÍTICO
+1. **Configurar Gnostor para conectar a Mnemos MCP server** ⚠️ CRÍTICO
    - Modificar `hermes_cli/config.py` para agregar configuración de MCP
    - Actualizar `.env.example` con variables `MCP_MNEMOS_*`
    - Probar conexión: `gnostor mcp list`
@@ -64,9 +85,9 @@ El proyecto paralelo `mnemos` (Go) está al 25% de completitud:
    - cold.go: Implementar todos los CRUD
    - search.go: Implementar búsqueda básica
 
-3. **Exponer 18 herramientas de memoria en Hermes** ⚠️ IMPORTANTE
+3. **Exponer 18 herramientas de memoria en Gnostor** ⚠️ IMPORTANTE
    - Crear toolsets `memory-core.json` y `memory-advanced.json`
-   - Mapear MCP tools de Mnemos a toolsets de Hermes
+   - Mapear MCP tools de Mnemos a toolsets de Gnostor
    - Probar: `gnostor tools enable memory-core`
 
 ### Corto Plazo (Próximas 2 Semanas)
@@ -93,10 +114,10 @@ El proyecto paralelo `mnemos` (Go) está al 25% de completitud:
    - Crear directorio `synthesizer/` en Mnemos
    - Implementar `hot_to_warm.go` (episodios → hechos)
    - Implementar `warm_to_cold.go` (hechos → core memories)
-   - Integrar con cron job en Hermes
+   - Integrar con cron job en Gnostor
 
 8. **Testing y Validación**
-   - Tests de integración MCP Hermes ↔ Mnemos
+   - Tests de integración MCP Gnostor ↔ Mnemos
    - Tests de búsqueda híbrida
    - Tests de sintetizador
    - Cobertura >70% en ambos proyectos
@@ -107,7 +128,7 @@ El proyecto paralelo `mnemos` (Go) está al 25% de completitud:
 
 | Componente | Progreso | Archivos | Líneas de Código |
 |------------|----------|----------|------------------|
-| **Gnostor v2 Setup** | 80% | 5 | ~400 |
+| **Gnostor Setup** | 85% | 5 | ~450 |
 | **Mnemos Schema** | 100% | 1 | 292 |
 | **Mnemos CRUD** | 25% | 5 | ~900 |
 | **Mnemos Search** | 5% | 1 | ~400 |
@@ -115,34 +136,36 @@ El proyecto paralelo `mnemos` (Go) está al 25% de completitud:
 | **Mnemos Embeddings** | 15% | 3 | ~400 |
 | **Mnemos MCP Server** | 10% | 1 | ~1200 |
 | **Tests** | 0% | 0 | 0 |
-| **Total** | **25%** | **16** | **~3,592** |
+| **Total** | **25%** | **16** | **~3,642** |
 
 ---
 
 ## 🔗 Archivos Clave
 
-### Gnostor v2 (Hermes Fork)
+### Gnostor (Hermes Fork)
 - `pyproject.toml` — Configuración del paquete Python
 - `README.md` — Documentación principal
 - `LICENSE` — Licencia dual MIT
 - `.plans/mnemos-integration.md` — Plan de integración detallado
 - `.plans/architecture.md` — Arquitectura híbrida
+- `GNOSTOR_STATUS.md` — Este archivo
 
-### Mnemos (Go Memory Engine)
+### Gnostor-Mnemos (Go Memory Engine)
 - `mnemos/cmd/mnemos/main.go` — CLI entry point
 - `mnemos/internal/db/migrations/001_initial.go` — Schema completo
 - `mnemos/internal/db/hot.go` — Hot layer CRUD (parcial)
 - `mnemos/internal/db/warm.go` — Warm layer CRUD (stub)
 - `mnemos/internal/db/cold.go` — Cold layer CRUD (stub)
 - `mnemos/internal/mcp/server.go` — MCP server (parcial)
+- `IMPLEMENTATION_STATUS.md` — Estado de Mnemos
 
 ---
 
 ## 🛠️ Comandos Útiles
 
-### Desarrollo Gnostor v2
+### Desarrollo Gnostor
 ```bash
-cd /home/dhsustainer/Sites/Labs/gnostor-v2
+cd /home/dhsustainer/Sites/Labs/gnostor
 
 # Instalar dependencias
 uv venv venv --python 3.11
@@ -158,7 +181,7 @@ uv pip install -e ".[all,dev]"
 
 ### Desarrollo Mnemos
 ```bash
-cd /home/dhsustainer/Sites/Labs/gnostor/mnemos
+cd /home/dhsustainer/Sites/Labs/gnostor-mnemos/mnemos
 
 # Build
 go build -o ~/.local/bin/mnemos ./cmd/mnemos
@@ -175,8 +198,8 @@ go test ./...
 # Terminal 1: Iniciar Mnemos MCP server
 ~/.local/bin/mnemos mcp
 
-# Terminal 2: Conectar Hermes a Mnemos
-cd /home/dhsustainer/Sites/Labs/gnostor-v2
+# Terminal 2: Conectar Gnostor a Mnemos
+cd /home/dhsustainer/Sites/Labs/gnostor
 source venv/bin/activate
 ./gnostor mcp connect mnemos
 
@@ -214,7 +237,7 @@ Este proyecto está en fase temprana de desarrollo. Contribuciones bienvenidas e
 
 1. **Completar Mnemos CRUD operations** (Go)
 2. **Implementar embeddings ONNX** (Go)
-3. **Conectar MCP en Hermes** (Python)
+3. **Conectar MCP en Gnostor** (Python)
 4. **Escribir tests** (Python + Go)
 5. **Documentación** (Markdown)
 

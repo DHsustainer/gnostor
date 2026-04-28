@@ -1,14 +1,14 @@
-# Arquitectura Gnostor v2: Python (Hermes) + Go (Mnemos)
+# Arquitectura Gnostor: Python (Hermes) + Go (Mnemos)
 
 **Fecha:** 2026-04-27
-**Versión:** 0.11.0-gnostor
+**Versión:** 0.11.0
 **Estatus:** Diseño
 
 ---
 
 ## Visión General
 
-Gnostor v2 es un sistema híbrido que combina dos stacks tecnológicos:
+Gnostor es un sistema híbrido que combina dos stacks tecnológicos:
 
 1. **Hermes Agent (Python)**: Framework de agent con learning loop, skills, cron
 2. **Mnemos (Go)**: Motor de memoria de 3 capas con embeddings vectoriales

@@ -3,9 +3,9 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "gnostor-v2"
-version = "0.11.0-gnostor"
-description = "Gnostor v2: AI agent con memoria persistente de 3 capas — basado en Hermes Agent de Nous Research"
+name = "gnostor"
+version = "0.11.0"
+description = "Gnostor: AI agent con memoria persistente de 3 capas — basado en Hermes Agent de Nous Research"
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [{ name = "DHSustainer", email = "dhsustainer@users.noreply.github.com" }]
@@ -131,7 +131,7 @@ all = [
 
 [project.scripts]
 gnostor = "hermes_cli.main:main"
-gnostor-v2 = "run_agent:main"
+gnostor-agent = "run_agent:main"
 gnostor-acp = "acp_adapter.entry:main"
 # Aliases para compatibilidad con Hermes
 hermes = "hermes_cli.main:main"
