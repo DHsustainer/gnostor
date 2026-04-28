@@ -54,11 +54,31 @@ Use any model you want — [Nous Portal](https://portal.nousresearch.com), [Open
 
 ## Quick Install
 
+### Opción 1: Instalación Completa (Recomendada)
+
+Incluye tanto el agente Gnostor (Python) como el motor de memoria Mnemos (Go):
+
+```bash
+git clone https://github.com/dhsustainer/gnostor.git
+cd gnostor
+
+# Ejecutar script de setup (instala Python + Go dependencies)
+./scripts/setup-mnemos.sh
+
+# Activar entorno virtual
+source venv/bin/activate
+
+# Configurar modelo LLM
+gnostor model
+```
+
+### Opción 2: Instalación Rápida (Solo Python)
+
 ```bash
 curl -fsSL https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.sh | bash
 ```
 
-> **Nota**: Este comando instala Hermes Agent. Para Gnostor, clona el repositorio y sigue las instrucciones de desarrollo más abajo.
+> **Nota:** Esta opción instala solo el agente Gnostor sin Mnemos. Las características de memoria estarán limitadas.
 
 Works on Linux, macOS, WSL2, and Android via Termux. The installer handles the platform-specific setup for you.
 
@@ -71,6 +91,9 @@ After installation:
 ```bash
 source ~/.bashrc    # reload shell (or: source ~/.zshrc)
 gnostor             # start chatting with Gnostor!
+
+# Mnemos se iniciará automáticamente cuando sea necesario
+# Si compilaste Mnemos, el motor de memoria estará disponible
 ```
 
 ---
@@ -166,22 +189,22 @@ See `hermes claw migrate --help` for all options, or use the `openclaw-migration
 
 ## Development
 
-Gnostor consiste de dos componentes principales:
+Gnostor es un proyecto unificado que incluye dos componentes integrados:
 
-1. **Gnostor (Python)**: Fork de Hermes Agent — Framework del agent
+1. **Gnostor Agent (Python)**: Fork de Hermes Agent
    - Learning loop
    - Skills system
    - Cron scheduler
    - MCP integration
    - Multi-platform gateway
 
-2. **Mnemos (Go)**: Motor de memoria persistente de 3 capas
+2. **Mnemos Memory Engine (Go)**: Motor de memoria integrado
    - Hot layer: Episodios recientes (SQLite + FTS5)
    - Warm layer: Hechos semánticos (SQLite + sqlite-vec)
    - Cold layer: Identidad y core memories
-   - MCP server con 18 herramientas de memoria
+   - 18 herramientas de memoria vía MCP
 
-La comunicación entre ambos componentes se realiza mediante MCP (Model Context Protocol).
+**Integración**: Mnemos se compila como parte de Gnostor y se inicia automáticamente cuando se necesita memoria persistente. La comunicación entre componentes se realiza mediante MCP (Model Context Protocol).
 
 ### Prerequisites
 - Python 3.11+
@@ -275,3 +298,67 @@ MIT — see [LICENSE](LICENSE).
 Gnostor is a fork of [Hermes Agent](https://github.com/NousResearch/hermes-agent) by [Nous Research](https://nousresearch.com), modified and extended by [DHSustainer](https://github.com/dhsustainer).
 
 Both the original Hermes Agent and Gnostor modifications are licensed under the MIT License.
+
+## 🧠 Mnemos: Motor de Memoria Integrado
+
+Gnostor incluye **Mnemos**, un motor de memoria persistente de 3 capas escrito en Go que se integra directamente con el agente.
+
+### Características de Mnemos
+
+- **Hot Layer (Episódica)**: 
+  - Almacena conversaciones recientes
+  - TTL de 7 días
+  - SQLite con FTS5 para búsqueda full-text
+
+- **Warm Layer (Semántica)**:
+  - Hechos y patrones aprendidos
+  - Embeddings vectoriales (384 dimensiones)
+  - SQLite + sqlite-vec para búsqueda semántica
+
+- **Cold Layer (Identidad)**:
+  - Información permanente del agente
+  - Core memories y perfil de usuario
+  - Conocimiento fundamental
+
+### Construir Mnemos
+
+```bash
+cd /home/dhsustainer/Sites/Labs/gnostor
+./scripts/build-mnemos.sh
+```
+
+Esto compila el binario `mnemos` en `mnemos/bin/mnemos` y crea un symlink en `~/.local/bin/mnemos`.
+
+### Uso de Mnemos
+
+Mnemos se inicia automáticamente cuando Gnostor necesita memoria persistente. También puedes ejecutarlo manualmente:
+
+```bash
+# Iniciar servidor MCP de Mnemos
+mnemos mcp
+
+# Migraciones de base de datos
+mnemos migrate
+
+# Versión
+mnemos version
+```
+
+### Configuración
+
+La configuración de Mnemos está en `~/.gnostor/mnemos.yaml`:
+
+```yaml
+data_dir: ~/.gnostor
+embeddings:
+  provider: noop  # noop, api, onnx
+  model_path: ~/.gnostor/models/all-MiniLM-L6-v2.onnx
+layers:
+  hot:
+    ttl: 168h  # 7 días
+  warm:
+    max_facts: 10000
+  cold:
+    importance_threshold: 7
+```
+
