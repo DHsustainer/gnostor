@@ -4,54 +4,59 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+
+	"gopkg.in/yaml.v3"
 )
 
 type Config struct {
-	DataDir    string         `koanf:"data_dir"`
-	DatabasePath string         `koanf:"database_path"`
-	Embeddings   EmbeddingsConfig `koanf:"embeddings"`
-	Layers       LayersConfig     `koanf:"layers"`
-	Synthesis    SynthesisConfig `koanf:"synthesis"`
+	DataDir      string           `yaml:"data_dir"      koanf:"data_dir"`
+	DatabasePath string           `yaml:"database_path" koanf:"database_path"`
+	Embeddings   EmbeddingsConfig `yaml:"embeddings"    koanf:"embeddings"`
+	Layers       LayersConfig     `yaml:"layers"        koanf:"layers"`
+	Synthesis    SynthesisConfig  `yaml:"synthesis"     koanf:"synthesis"`
 }
 
 type EmbeddingsConfig struct {
-	Provider  string `koanf:"provider"`
-	ModelPath string `koanf:"model_path"`
-	APIURL    string `koanf:"api_url"`
-	APIKey    string `koanf:"api_key"`
-	Model     string `koanf:"model"`
-	Dimensions int    `koanf:"dimensions"`
+	Provider   string `yaml:"provider"    koanf:"provider"`
+	ModelPath  string `yaml:"model_path"  koanf:"model_path"`
+	APIURL     string `yaml:"api_url"     koanf:"api_url"`
+	APIKey     string `yaml:"api_key"     koanf:"api_key"`
+	Model      string `yaml:"model"       koanf:"model"`
+	Dimensions int    `yaml:"dimensions"  koanf:"dimensions"`
 }
 
 type LayersConfig struct {
-	Hot  HotLayerConfig
-	Warm WarmLayerConfig
-	Cold ColdLayerConfig
+	Hot  HotLayerConfig  `yaml:"hot"`
+	Warm WarmLayerConfig `yaml:"warm"`
+	Cold ColdLayerConfig `yaml:"cold"`
 }
 
 type HotLayerConfig struct {
-	TTL         string `koanf:"ttl"`
-	MaxEpisodes int `koanf:"max_episodes"`
+	TTL         string `yaml:"ttl"          koanf:"ttl"`
+	MaxEpisodes int    `yaml:"max_episodes" koanf:"max_episodes"`
 }
+
 type WarmLayerConfig struct {
-	MaxFacts     int `koanf:"max_facts"`
-	MaxRevisions int `koanf:"max_revisions"`
+	MaxFacts     int `yaml:"max_facts"     koanf:"max_facts"`
+	MaxRevisions int `yaml:"max_revisions" koanf:"max_revisions"`
 }
+
 type ColdLayerConfig struct {
-	ImportanceThreshold int `koanf:"importance_threshold"`
+	ImportanceThreshold int `yaml:"importance_threshold" koanf:"importance_threshold"`
 }
+
 type SynthesisConfig struct {
-	HotToWarmThreshold  int `koanf:"hot_to_warm_threshold"`
-	WarmToColdRevisions int `koanf:"warm_to_cold_revisions"`
-	BatchSize           int `koanf:"batch_size"`
+	HotToWarmThreshold  int `yaml:"hot_to_warm_threshold"  koanf:"hot_to_warm_threshold"`
+	WarmToColdRevisions int `yaml:"warm_to_cold_revisions" koanf:"warm_to_cold_revisions"`
+	BatchSize           int `yaml:"batch_size"             koanf:"batch_size"`
 }
 
 func Default() *Config {
 	home, _ := os.UserHomeDir()
 	dataDir := filepath.Join(home, ".gnostor")
-	
+
 	return &Config{
-		DataDir:    dataDir,
+		DataDir:      dataDir,
 		DatabasePath: filepath.Join(dataDir, "mnemos.db"),
 		Embeddings: EmbeddingsConfig{
 			Provider:   "noop",
@@ -78,6 +83,8 @@ func Default() *Config {
 	}
 }
 
+// Load reads ~/.gnostor/mnemos.yaml and merges it with defaults.
+// Fields missing from the file keep their default values.
 func Load() (*Config, error) {
 	home, err := os.UserHomeDir()
 	if err != nil {
@@ -85,9 +92,27 @@ func Load() (*Config, error) {
 	}
 
 	configPath := filepath.Join(home, ".gnostor", "mnemos.yaml")
+
 	if _, err := os.Stat(configPath); os.IsNotExist(err) {
 		return Default(), nil
 	}
 
-	return Default(), nil
+	data, err := os.ReadFile(configPath)
+	if err != nil {
+		return nil, fmt.Errorf("failed to read %s: %w", configPath, err)
+	}
+
+	// Start from defaults so missing YAML keys keep their default values.
+	cfg := Default()
+	if err := yaml.Unmarshal(data, cfg); err != nil {
+		return nil, fmt.Errorf("failed to parse %s: %w", configPath, err)
+	}
+
+	// Re-derive DatabasePath if only DataDir was overridden.
+	defaultPath := filepath.Join(home, ".gnostor", "mnemos.db")
+	if cfg.DatabasePath == defaultPath && cfg.DataDir != filepath.Join(home, ".gnostor") {
+		cfg.DatabasePath = filepath.Join(cfg.DataDir, "mnemos.db")
+	}
+
+	return cfg, nil
 }

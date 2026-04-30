@@ -7688,6 +7688,7 @@ def _coalesce_session_name_args(argv: list) -> list:
         "profile",
         "dashboard",
         "honcho",
+        "mnemos",
         "claw",
         "plugins",
         "acp",
@@ -9621,6 +9622,81 @@ Examples:
         mcp_command(args)
 
     mcp_parser.set_defaults(func=cmd_mcp)
+
+    # =========================================================================
+    # mnemos command — Mnemos memory engine management
+    # =========================================================================
+    mnemos_parser = subparsers.add_parser(
+        "mnemos",
+        help="Manage the Mnemos 3-layer memory engine",
+        description=(
+            "Manage the Mnemos persistent memory engine (Hot/Warm/Cold layers).\n\n"
+            "Mnemos is registered automatically as an MCP server when the binary is\n"
+            "found. Use 'hermes mnemos consolidate' to run the Hot→Warm→Cold synthesis\n"
+            "pipeline, or 'hermes mnemos status' to see the current state."
+        ),
+    )
+    mnemos_sub = mnemos_parser.add_subparsers(dest="mnemos_action")
+    mnemos_sub.add_parser("status", help="Show Mnemos status (binary, MCP registration, DB)")
+    mnemos_sub.add_parser("register", help="Register Mnemos as MCP server in Hermes config")
+    mnemos_sub.add_parser("consolidate", help="Run Hot→Warm→Cold memory synthesis")
+    mnemos_sub.add_parser("migrate", help="Run pending Mnemos DB migrations")
+
+    def cmd_mnemos(args):
+        from hermes_cli.mnemos_manager import get_manager, ensure_registered
+        from hermes_cli.colors import Colors, color
+
+        action = getattr(args, "mnemos_action", None) or "status"
+        manager = get_manager()
+
+        if action == "status":
+            available = manager.is_available()
+            print()
+            print(color("  Mnemos Memory Engine", Colors.CYAN + Colors.BOLD))
+            print()
+            print(f"  Binary:    {color('found', Colors.GREEN) if available else color('not found', Colors.RED)}")
+            if available:
+                print(f"  Path:      {manager.mnemos_path}")
+            try:
+                from hermes_cli.config import load_config
+                cfg = load_config()
+                registered = "mnemos" in (cfg.get("mcp_servers") or {})
+                print(f"  MCP:       {color('registered', Colors.GREEN) if registered else color('not registered', Colors.YELLOW)}")
+            except Exception:
+                pass
+            import os
+            from pathlib import Path
+            db_path = Path.home() / ".gnostor" / "mnemos.db"
+            db_exists = db_path.exists()
+            size_str = f"{db_path.stat().st_size // 1024}KB" if db_exists else "-"
+            print(f"  Database:  {color('exists — ' + size_str, Colors.GREEN) if db_exists else color('not created yet', Colors.DIM)}")
+            print()
+
+        elif action == "register":
+            ok = ensure_registered()
+            if ok:
+                print(color("  ✓ Mnemos registered as MCP server", Colors.GREEN))
+            else:
+                print(color("  ✗ Binary not found — build with: ./scripts/build-mnemos.sh", Colors.RED))
+
+        elif action == "consolidate":
+            if not manager.is_available():
+                print(color("  ✗ Mnemos binary not found", Colors.RED))
+                return
+            import subprocess
+            subprocess.run([str(manager.mnemos_path), "consolidate"])
+
+        elif action == "migrate":
+            if not manager.is_available():
+                print(color("  ✗ Mnemos binary not found", Colors.RED))
+                return
+            import subprocess
+            subprocess.run([str(manager.mnemos_path), "migrate"])
+
+        else:
+            mnemos_parser.print_help()
+
+    mnemos_parser.set_defaults(func=cmd_mnemos)
 
     # =========================================================================
     # sessions command

@@ -31,7 +31,13 @@ logger = logging.getLogger(__name__)
 _ENV_VAR_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
 
-_MCP_PRESETS: Dict[str, Dict[str, Any]] = {}
+_MCP_PRESETS: Dict[str, Dict[str, Any]] = {
+    "mnemos": {
+        "command": "mnemos",
+        "args": ["mcp"],
+        "_description": "Mnemos 3-layer memory engine (Hot/Warm/Cold)",
+    },
+}
 
 
 # ─── UI Helpers ───────────────────────────────────────────────────────────────

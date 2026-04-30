@@ -48,6 +48,8 @@ _HERMES_CORE_TOOLS = [
     "text_to_speech",
     # Planning & memory
     "todo", "memory",
+    # Semantic codebase/docs search (gated by chromadb check_fn — silently skipped if not installed)
+    "second_brain",
     # Session history search
     "session_search",
     # Clarifying questions

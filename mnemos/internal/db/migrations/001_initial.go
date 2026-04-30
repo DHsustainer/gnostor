@@ -256,8 +256,7 @@ CREATE VIRTUAL TABLE IF NOT EXISTS shared_vec USING vec0(
     embedding float[384]
 );
 
--- Update schema version
-INSERT INTO schema_version (version, description) VALUES (2, 'Complete Gnostor 3-layer memory schema');`,
+`,
 		Down: `DROP TABLE IF EXISTS shared_vec;
 DROP TABLE IF EXISTS shared_fts;
 DROP TABLE IF EXISTS shared_facts;

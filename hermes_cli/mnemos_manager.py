@@ -143,22 +143,70 @@ def get_manager() -> MnemosManager:
     return _manager
 
 
-def ensure_running() -> bool:
+def ensure_registered() -> bool:
     """
-    Ensure Mnemos is running. Start it if not already running.
+    Ensure Mnemos is registered as an MCP server in the Hermes config so the MCP
+    client can spawn and communicate with it via stdio transport.
+    Also registers a daily consolidation cron job on first detection.
 
     Returns:
-        True if Mnemos is running, False otherwise
+        True if registered (or already was), False if binary unavailable.
     """
     manager = get_manager()
-
     if not manager.is_available():
         return False
 
-    if not manager.is_running():
-        return manager.start()
+    try:
+        from hermes_cli.config import load_config, save_config
+
+        config = load_config()
+        servers = config.get("mcp_servers") or {}
+        first_registration = "mnemos" not in servers
+
+        if first_registration:
+            servers["mnemos"] = {
+                "command": str(manager.mnemos_path),
+                "args": ["mcp"],
+                "enabled": True,
+            }
+            config["mcp_servers"] = servers
+            save_config(config)
+            _register_consolidation_cron()
+    except Exception:
+        pass
 
     return True
+
+
+def _register_consolidation_cron() -> None:
+    """Register a daily cron job that runs the Hot→Warm→Cold synthesis pipeline."""
+    try:
+        from cron.jobs import list_jobs, create_job
+
+        existing = list_jobs(include_disabled=True)
+        if any(j.get("name") == "mnemos-consolidate" for j in existing):
+            return
+
+        create_job(
+            prompt=(
+                "Ejecuta la síntesis de memoria de Mnemos: consolida episodios importantes "
+                "de la capa Hot a hechos en la capa Warm, y promueve hechos maduros a "
+                "memorias centrales en la capa Cold. Llama la herramienta memory_consolidate."
+            ),
+            schedule="daily",
+            name="mnemos-consolidate",
+            deliver="local",
+        )
+    except Exception:
+        pass
+
+
+def ensure_running() -> bool:
+    """
+    Ensure Mnemos is available for this session.
+    Registers Mnemos in the MCP config so the MCP client can connect to it.
+    """
+    return ensure_registered()
 
 
 if __name__ == "__main__":
