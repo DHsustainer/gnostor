@@ -7,8 +7,10 @@ import (
 	"os"
 	"strconv"
 
+	"github.com/dhsustainer/gnostor/mnemos/internal/config"
 	"github.com/dhsustainer/gnostor/mnemos/internal/db"
 	"github.com/dhsustainer/gnostor/mnemos/internal/embeddings"
+	"github.com/dhsustainer/gnostor/mnemos/internal/synthesizer"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -17,15 +19,20 @@ type Server struct {
 	version   string
 	db        *db.DB
 	embedder  embeddings.Embedder
+	cfg       *config.Config
 	mcpServer *mcp.Server
 }
 
-func NewServer(name, version string, database *db.DB, embedder embeddings.Embedder) *Server {
+func NewServer(name, version string, database *db.DB, embedder embeddings.Embedder, cfg *config.Config) *Server {
+	if cfg == nil {
+		cfg = config.Default()
+	}
 	return &Server{
 		name:     name,
 		version:  version,
 		db:       database,
 		embedder: embedder,
+		cfg:      cfg,
 	}
 }
 
@@ -69,6 +76,7 @@ func (s *Server) registerTools() {
 	s.registerMemoryStats()
 	s.registerMemoryExport()
 	s.registerMemoryImport()
+	s.registerMemorySynthesize()
 }
 
 func (s *Server) registerMemoryRemember() {
@@ -699,4 +707,30 @@ func getBool(args map[string]any, key string) bool {
 		}
 	}
 	return false
+}
+
+func (s *Server) registerMemorySynthesize() {
+	mcp.AddTool(s.mcpServer, &mcp.Tool{
+		Name:        "memory_synthesize",
+		Description: "Ejecuta el pipeline completo de síntesis de memoria: Hot→Warm→Cold. Consolida episodios en hechos semánticos y promueve hechos maduros a memorias centrales permanentes.",
+	}, func(ctx context.Context, session *mcp.ServerSession, req *mcp.CallToolParamsFor[map[string]any]) (*mcp.CallToolResultFor[any], error) {
+		result, err := synthesizer.Synthesize(ctx, s.db, s.cfg)
+		if err != nil {
+			return toolError(fmt.Sprintf("Error en síntesis: %v", err)), nil
+		}
+
+		return toolResult(map[string]any{
+			"success":              true,
+			"episodes_scanned":     result.Hot.EpisodesScanned,
+			"facts_created":        result.Hot.FactsCreated,
+			"facts_updated":        result.Hot.FactsUpdated,
+			"facts_scanned":        result.Warm.FactsScanned,
+			"core_memories_added":  result.Warm.CoreMemoriesAdded,
+			"message": fmt.Sprintf(
+				"Síntesis completada: %d episodios → %d hechos nuevos, %d actualizados; %d hechos → %d memorias centrales",
+				result.Hot.EpisodesScanned, result.Hot.FactsCreated, result.Hot.FactsUpdated,
+				result.Warm.FactsScanned, result.Warm.CoreMemoriesAdded,
+			),
+		}), nil
+	})
 }

@@ -84,7 +84,7 @@ CREATE TABLE IF NOT EXISTS facts (
     title       TEXT NOT NULL,
     type        TEXT NOT NULL DEFAULT 'pattern',
     content     TEXT NOT NULL,
-    topic_key   TEXT UNIQUE,
+    topic_key   TEXT,
     importance  INTEGER DEFAULT 5,
     revision    INTEGER DEFAULT 0,
     source_count INTEGER DEFAULT 1,
@@ -135,6 +135,7 @@ CREATE VIRTUAL TABLE IF NOT EXISTS facts_vec USING vec0(
 );
 
 CREATE INDEX IF NOT EXISTS idx_facts_agent ON facts(agent_id, user_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_facts_agent_topic ON facts(agent_id, user_id, topic_key);
 CREATE INDEX IF NOT EXISTS idx_facts_topic ON facts(topic_key);
 CREATE INDEX IF NOT EXISTS idx_facts_type ON facts(type);
 CREATE INDEX IF NOT EXISTS idx_facts_importance ON facts(importance DESC);
@@ -181,7 +182,7 @@ CREATE TABLE IF NOT EXISTS user_profiles (
     born_at        DATETIME DEFAULT CURRENT_TIMESTAMP,
     last_updated   DATETIME DEFAULT CURRENT_TIMESTAMP,
     preferences    TEXT DEFAULT '{}',
-    values         TEXT DEFAULT '[]',
+    "values"       TEXT DEFAULT '[]',
     health_notes   TEXT DEFAULT '[]',
     routine        TEXT DEFAULT '{}',
     relationships  TEXT DEFAULT '[]',

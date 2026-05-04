@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -9,6 +10,7 @@ import (
 	"github.com/dhsustainer/gnostor/mnemos/internal/db"
 	"github.com/dhsustainer/gnostor/mnemos/internal/embeddings"
 	"github.com/dhsustainer/gnostor/mnemos/internal/mcp"
+	"github.com/dhsustainer/gnostor/mnemos/internal/synthesizer"
 	"github.com/spf13/cobra"
 )
 
@@ -66,7 +68,7 @@ var mcpCmd = &cobra.Command{
 			}
 		}
 
-		server := mcp.NewServer("mnemos", Version, database, embedder)
+		server := mcp.NewServer("mnemos", Version, database, embedder, cfg)
 		if err := server.Start(); err != nil {
 			fmt.Fprintf(os.Stderr, "Error al iniciar servidor MCP: %v\n", err)
 			os.Exit(1)
@@ -94,6 +96,38 @@ var migrateCmd = &cobra.Command{
 	},
 }
 
+var consolidateCmd = &cobra.Command{
+	Use:   "consolidate",
+	Short: "Ejecutar síntesis de memoria (Hot→Warm→Cold)",
+	Long:  `Consolida episodios recientes en hechos semánticos y promueve hechos importantes a memoria central.`,
+	Run: func(cmd *cobra.Command, args []string) {
+		if cfg == nil {
+			cfg = config.Default()
+		}
+
+		dbPath := filepath.Join(cfg.DataDir, "mnemos.db")
+		database, err := db.Open(dbPath)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error al abrir base de datos: %v\n", err)
+			os.Exit(1)
+		}
+		defer database.Close()
+
+		ctx := context.Background()
+		result, err := synthesizer.Synthesize(ctx, database, cfg)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error en síntesis: %v\n", err)
+			os.Exit(1)
+		}
+
+		fmt.Printf("Síntesis completada:\n")
+		fmt.Printf("  Hot→Warm: %d episodios escaneados, %d hechos creados, %d actualizados\n",
+			result.Hot.EpisodesScanned, result.Hot.FactsCreated, result.Hot.FactsUpdated)
+		fmt.Printf("  Warm→Cold: %d hechos escaneados, %d core memories añadidas\n",
+			result.Warm.FactsScanned, result.Warm.CoreMemoriesAdded)
+	},
+}
+
 var versionCmd = &cobra.Command{
 	Use:   "version",
 	Short: "Mostrar versión",
@@ -106,6 +140,7 @@ func init() {
 	cobra.OnInitialize(initConfig)
 	rootCmd.AddCommand(mcpCmd)
 	rootCmd.AddCommand(migrateCmd)
+	rootCmd.AddCommand(consolidateCmd)
 	rootCmd.AddCommand(versionCmd)
 }
 

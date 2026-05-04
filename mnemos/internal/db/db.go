@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 
 	_ "github.com/mattn/go-sqlite3"
+	"github.com/dhsustainer/gnostor/mnemos/internal/db/migrations"
 )
 
 // DB wraps the SQLite database connection
@@ -53,7 +54,14 @@ func Open(path string) (*DB, error) {
 		}
 	}
 
-	return &DB{DB: db, path: path}, nil
+	wrapped := &DB{DB: db, path: path}
+
+	if err := migrations.RunMigrations(db); err != nil {
+		db.Close()
+		return nil, fmt.Errorf("failed to run migrations: %w", err)
+	}
+
+	return wrapped, nil
 }
 
 // Close closes the database connection

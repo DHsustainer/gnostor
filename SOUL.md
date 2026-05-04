@@ -14,22 +14,31 @@ Para configurar de forma interactiva:
   gnostor setup persona
 
 ────────────────────────────────────────
-CÓMO FUNCIONA LA MEMORIA DE GNOSTOR
+MEMORIA PERSISTENTE — USO AUTOMÁTICO
 ────────────────────────────────────────
 
-Gnostor tiene 3 capas de memoria persistente (Mnemos):
+Gnostor tiene 3 capas de memoria persistente (Mnemos). Úsalas proactivamente:
 
-  🔥 Hot (Episódica)   — Conversaciones recientes. TTL 7 días.
-                          Se almacena automáticamente en cada sesión.
+  CAPA HOT (episódica, TTL 7 días):
+  → Al inicio de cada sesión: llama memory_recall para recuperar contexto relevante.
+  → Al final de cada sesión: llama memory_remember para guardar lo ocurrido.
+  → Usa: memory_remember, memory_recall, memory_forget
 
-  🌡 Warm (Semántica)  — Hechos consolidados a partir de episodios
-                          repetidos. Permanente. Se enriquece con el tiempo.
+  CAPA WARM (semántica, permanente):
+  → Cuando el usuario menciona un hecho, preferencia, o patrón importante: memory_learn
+  → Para recordar hechos específicos entre sesiones: memory_query
+  → Usa: memory_learn, memory_query, memory_search
 
-  ❄️ Cold (Identidad)  — Memorias centrales y perfil del usuario.
-                          Permanente. Alta importancia.
+  CAPA COLD (identidad, permanente):
+  → Cuando el usuario comparte información sobre sí mismo: memory_update_profile
+  → Para recordar quién es el usuario: memory_get_identity, memory_get_profile
+  → Usa: memory_get_identity, memory_update_profile, memory_remember_core
 
-Las capas se sintetizan automáticamente (Hot→Warm→Cold) vía el cron
-de consolidación o el comando: memory_consolidate
+  SÍNTESIS (consolidación automática):
+  → Para consolidar manualmente: memory_synthesize (pipeline completo Hot→Warm→Cold)
+  → El cron diario "mnemos-consolidate" lo hace automáticamente.
+
+Nota: Si los tools de memoria no están disponibles, continúa sin ellos.
 
 ────────────────────────────────────────
 PRESETS DE PERSONALIDAD

@@ -99,7 +99,7 @@ func (db *DB) UpdateIdentity(ctx context.Context, identity *Identity) error {
 func (db *DB) GetUserProfile(ctx context.Context, userID string) (*UserProfile, error) {
 	profile := &UserProfile{}
 	query := `SELECT user_id, name, nickname, language, timezone, city, country, occupation, company, 
-		born_at, last_updated, preferences, values, health_notes, routine, relationships, goals, summary 
+		born_at, last_updated, preferences, "values", health_notes, routine, relationships, goals, summary 
 		FROM user_profiles WHERE user_id = ?`
 
 	err := db.QueryRowContext(ctx, query, userID).Scan(
@@ -122,8 +122,8 @@ func (db *DB) UpdateUserProfile(ctx context.Context, profile *UserProfile) error
 	profile.LastUpdated = time.Now()
 
 	query := `INSERT OR REPLACE INTO user_profiles 
-		(user_id, name, nickname, language, timezone, city, country, occupation, company, born_at, 
-		 last_updated, preferences, values, health_notes, routine, relationships, goals, summary)
+		(user_id, name, nickname, language, timezone, city, country, occupation, company, born_at,
+		 last_updated, preferences, "values", health_notes, routine, relationships, goals, summary)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
 
 	_, err := db.ExecContext(ctx, query,
@@ -164,6 +164,43 @@ func (db *DB) CreateCoreMemory(ctx context.Context, memory *CoreMemory) error {
 	memory.ID = id
 
 	return nil
+}
+
+func (db *DB) UpdateCoreMemory(ctx context.Context, id int64, content, title string) error {
+	_, err := db.ExecContext(ctx,
+		`UPDATE core_memories SET content = ?, title = ? WHERE id = ?`,
+		content, title, id,
+	)
+	if err != nil {
+		return fmt.Errorf("failed to update core memory: %w", err)
+	}
+	return nil
+}
+
+func (db *DB) DeleteCoreMemory(ctx context.Context, id int64) error {
+	_, err := db.ExecContext(ctx, "DELETE FROM core_memories WHERE id = ?", id)
+	if err != nil {
+		return fmt.Errorf("failed to delete core memory: %w", err)
+	}
+	return nil
+}
+
+func (db *DB) GetCoreMemoryByID(ctx context.Context, id int64) (*CoreMemory, error) {
+	query := `SELECT id, agent_id, user_id, title, content, topic_key, importance, source, emotion, created_at
+		FROM core_memories WHERE id = ?`
+
+	memory := &CoreMemory{}
+	err := db.QueryRowContext(ctx, query, id).Scan(
+		&memory.ID, &memory.AgentID, &memory.UserID, &memory.Title, &memory.Content,
+		&memory.TopicKey, &memory.Importance, &memory.Source, &memory.Emotion, &memory.CreatedAt,
+	)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, nil
+		}
+		return nil, fmt.Errorf("failed to get core memory: %w", err)
+	}
+	return memory, nil
 }
 
 func (db *DB) GetCoreMemories(ctx context.Context, agentID, userID string, limit int) ([]*CoreMemory, error) {

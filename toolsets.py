@@ -209,6 +209,39 @@ TOOLSETS = {
     # "honcho" toolset removed — Honcho is now a memory provider plugin.
     # Tools are injected via MemoryManager, not the toolset system.
 
+    "memory-core": {
+        "description": "Mnemos 3-layer memory engine — essential tools (Hot/Warm/Cold layers)",
+        "tools": [
+            "memory_remember",       # Store episode in hot layer
+            "memory_recall",         # Search episodes in hot layer
+            "memory_learn",          # Create/update fact in warm layer
+            "memory_query",          # Search facts in warm layer
+            "memory_consolidate",    # Consolidate one episode → warm fact
+            "memory_synthesize",     # Batch synthesis pipeline (Hot→Warm→Cold)
+            "memory_get_identity",   # Get agent identity (cold layer)
+            "memory_update_profile", # Update user profile (cold layer)
+            "memory_search",         # Hybrid search across all layers
+        ],
+        "includes": []
+    },
+
+    "memory-advanced": {
+        "description": "Mnemos advanced memory tools — management, sharing, and import/export",
+        "tools": [
+            "memory_forget",          # Delete episode from hot layer
+            "memory_define_identity", # Define/update agent identity
+            "memory_get_profile",     # Retrieve user profile
+            "memory_remember_core",   # Create core memory in cold layer
+            "memory_recall_core",     # Retrieve core memories
+            "memory_share",           # Share fact between agents
+            "memory_prune",           # Delete expired episodes
+            "memory_stats",           # Memory statistics
+            "memory_export",          # Export memories to JSON
+            "memory_import",          # Import memories from JSON
+        ],
+        "includes": []
+    },
+
     "homeassistant": {
         "description": "Home Assistant smart home control and monitoring",
         "tools": ["ha_list_entities", "ha_get_state", "ha_list_services", "ha_call_service"],
@@ -356,9 +389,9 @@ TOOLSETS = {
     },
     
     "hermes-cli": {
-        "description": "Full interactive CLI toolset - all default tools plus cronjob management",
+        "description": "Full interactive CLI toolset - all default tools plus Mnemos memory engine",
         "tools": _HERMES_CORE_TOOLS,
-        "includes": []
+        "includes": ["memory-core"]
     },
 
     "hermes-cron": {
@@ -369,7 +402,7 @@ TOOLSETS = {
         # the user explicitly enables them.
         "description": "Default cron toolset - same core tools as hermes-cli; gated by `hermes tools`",
         "tools": _HERMES_CORE_TOOLS,
-        "includes": []
+        "includes": ["memory-core"]
     },
 
     "hermes-telegram": {

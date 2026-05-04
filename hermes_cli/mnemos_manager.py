@@ -189,9 +189,11 @@ def _register_consolidation_cron() -> None:
 
         create_job(
             prompt=(
-                "Ejecuta la síntesis de memoria de Mnemos: consolida episodios importantes "
+                "Ejecuta la síntesis completa de memoria de Mnemos llamando la herramienta "
+                "memory_synthesize. Esta herramienta consolida todos los episodios importantes "
                 "de la capa Hot a hechos en la capa Warm, y promueve hechos maduros a "
-                "memorias centrales en la capa Cold. Llama la herramienta memory_consolidate."
+                "memorias centrales en la capa Cold. Reporta cuántos episodios y hechos "
+                "fueron procesados."
             ),
             schedule="daily",
             name="mnemos-consolidate",

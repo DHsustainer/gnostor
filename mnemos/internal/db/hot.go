@@ -82,9 +82,9 @@ func (db *DB) CreateEpisode(ctx context.Context, ep *Episode) error {
 		ep.ExpiresAt = time.Now().AddDate(0, 0, 7)
 	}
 
-	query := `INSERT INTO episodes 
+	query := `INSERT INTO episodes
 		(session_id, agent_id, user_id, project, title, type, content, topic_key, importance, emotion, privacy_tier, language, created_at, expires_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
 
 	result, err := db.ExecContext(ctx, query,
 		ep.SessionID, ep.AgentID, ep.UserID, ep.Project, ep.Title, ep.Type, ep.Content,

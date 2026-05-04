@@ -10453,6 +10453,11 @@ Examples:
                 "plugin discovery failed at CLI startup", exc_info=True,
             )
         try:
+            from hermes_cli.mnemos_manager import ensure_registered
+            ensure_registered()
+        except Exception:
+            logger.debug("Mnemos auto-registration failed", exc_info=True)
+        try:
             # MCP tool discovery — no event loop running in CLI/TUI startup,
             # so inline is safe.  Moved here from model_tools.py module scope
             # to avoid freezing the gateway's event loop on its first message
